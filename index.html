@@ -290,7 +290,7 @@ ar:{ship:'توصيل مجاني ابتداءً من 150 € · إرجاع مجا
 
 /* ---------- écriture maison (réécriture chic) ---------- */
 Object.assign(T.fr,{ship:'Livraison offerte dès 150 € · Retours offerts sous 30 jours',new:'Nouvelles arrivées',concept:'La maison',edit:"L'édit d'hiver",all:'Toute la sélection',
- women:'Femme',men:'Homme',bags:'Sacs',shoes:'Souliers',perfume:'Parfums',
+ women:'Coups de cœur',men:'Homme',bags:'Sacs',shoes:'Souliers',perfume:'Parfums',
  heroT:"L'élégance, choisie pour vous",heroP:"Chaque pièce a été portée, ajustée, aimée avant de rejoindre la maison. Il ne reste que l'essentiel : ce qui vous sublime.",shopAll:'Découvrir la sélection',
  univT:"L'univers Cherrylook",univP:'Au-delà de la robe, une allure tout entière.',
  cats:'Les pièces signature',newT:'Nouvelles arrivées',seeAll:'Tout découvrir',
@@ -310,7 +310,7 @@ Object.assign(T.fr,{ship:'Livraison offerte dès 150 € · Retours offerts sous
  ftTag:'Une maison de sélection : chaque pièce choisie, essayée, approuvée.',house:'La maison',
  soonT:'Bientôt dans la maison',soonP:'Cette sélection se prépare avec le même soin que nos robes. Elle arrive très prochainement.'});
 Object.assign(T.en,{new:'New arrivals',concept:'The house',edit:'The winter edit',all:'The whole selection',
- women:'Women',men:'Men',bags:'Bags',shoes:'Shoes',perfume:'Fragrance',
+ women:'Favourites',men:'Men',bags:'Bags',shoes:'Shoes',perfume:'Fragrance',
  heroT:'Elegance, chosen for you',heroP:'Every piece has been worn, fitted and loved before joining the house. Only the essential remains: what makes you shine.',shopAll:'Discover the selection',
  univT:'The Cherrylook world',univP:'Beyond the dress, a complete allure.',
  cats:'Signature pieces',newT:'New arrivals',seeAll:'Discover all',
@@ -327,7 +327,7 @@ Object.assign(T.en,{new:'New arrivals',concept:'The house',edit:'The winter edit
  ftTag:'A house of selection: every piece chosen, tried, approved.',
  soonT:'Coming soon to the house',soonP:'This selection is being prepared with the same care as our dresses. It arrives very soon.'});
 Object.assign(T.ar,{new:'وصل حديثاً',concept:'الدار',edit:'مختارات الشتاء',all:'كل المختارات',
- women:'نساء',men:'رجال',bags:'حقائب',shoes:'أحذية',perfume:'عطور',
+ women:'المفضّلات',men:'رجال',bags:'حقائب',shoes:'أحذية',perfume:'عطور',
  heroT:'الأناقة، مختارة لأجلكِ',heroP:'كل قطعة ارتُديت وضُبطت وأُحبّت قبل أن تنضم إلى الدار. لم يبقَ إلا الجوهر: ما يُبرز جمالك.',shopAll:'اكتشفي المختارات',
  univT:'عالم شيريلوك',univP:'أبعد من الفستان، إطلالة متكاملة.',
  cats:'القطع الأيقونية',newT:'وصل حديثاً',seeAll:'اكتشفي الكل',
@@ -445,6 +445,7 @@ PH('rose',{img:'f-rose.jpg',cat:'dresses',p:239,c:'#2a1f22',cf:'noir',ideal:['hi
  ['فستان روز','قصير متّسع بباقة زهور على الأسود','أسود مزهّر','باقة زهور كلوحة فلمنكية على خلفية ليلية، وتنورة تتفتح كالزهرة. يُبرز الخصر ويُخفّف الوركين.','قصير، 86 سم','كتان وحرير مطبوع، تنورة داخلية. تنظيف جاف.']]});
 for(let i=P.length-1;i>=0;i--)if(!P[i].img)P.splice(i,1);
 for(const id of ['victoire','rose','jade'])byIdP(id).edit=1;
+for(const id of ['margaux','jade','alba','rose','lazare','arsene'])byIdP(id).badge=1;
 
 
 const COLS={rouge:'#9b1b2e',noir:'#151112',neutre:'#d6bf98',vert:'#1f3d33',rose:'#d9a7a6'};
@@ -606,7 +607,7 @@ function renderFilters(){
 }
 function renderResults(){
  const el=document.getElementById('results');if(!el)return;
- let r=P.filter(p=>(!F.edit||p.edit)&&(!F.cat.size||F.cat.has(p.cat))&&(!F.col.size||F.col.has(p.cf))&&(!F.size.size||p.sz.TU||[...F.size].some(s=>p.sz[s]))&&(!F.ideal.size||(WOMEN.includes(p.cat)&&p.ideal.some(i=>F.ideal.has(i)||i==='all')))&&p.p<=F.max);
+ let r=P.filter(p=>(!F.fav||p.badge)&&(!F.edit||p.edit)&&(!F.cat.size||F.cat.has(p.cat))&&(!F.col.size||F.col.has(p.cf))&&(!F.size.size||p.sz.TU||[...F.size].some(s=>p.sz[s]))&&(!F.ideal.size||(WOMEN.includes(p.cat)&&p.ideal.some(i=>F.ideal.has(i)||i==='all')))&&p.p<=F.max);
  if(F.sort==='asc')r=[...r].sort((a,b)=>a.p-b.p);if(F.sort==='desc')r=[...r].sort((a,b)=>b.p-a.p);
  const soon=[...F.cat].find(c=>SOON[c]);if(soon){document.getElementById('nres').textContent=t(soon);el.innerHTML=`<div class="soon"><div class="art" style="aspect-ratio:4/5"><img src="${SOON[soon]}" alt="${esc(t(soon))}"></div><div><p class="caps soft">${esc(t(soon))}</p><h2 style="margin:10px 0 14px">${esc(t('soonT'))}</h2><p class="soft">${esc(t('soonP'))}</p><a class="btn fill" href="#collection" data-cat="women" style="margin-top:10px">${esc(t('all'))}</a></div></div>`;return}
  document.getElementById('nres').textContent=t('pieces')(r.length);
@@ -695,13 +696,14 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('button,a');if(!el)return;
  if(el.dataset.close!==undefined)document.getElementById('drawer').classList.remove('open');
  if(el.dataset.lang){lang=el.dataset.lang;store.set('cl-lang',lang);frame();route(true);if(document.getElementById('drawer').classList.contains('open'))openDrawer();return}
- if(el.dataset.cat){const c=el.dataset.cat;F.cat=c==='new'?new Set():c==='women'?new Set(WOMEN):new Set([c]);F.ideal.clear();if(location.hash==='#collection'){e.preventDefault();route()}}
+ if(el.tagName==='A'&&!el.dataset.cat&&/^#(collection|edit)$/.test(el.getAttribute('href')||'')){F.fav=false;if(location.hash===el.getAttribute('href'))route()}
+ if(el.dataset.cat){const c=el.dataset.cat;F.fav=c==='women';F.cat=c==='new'||c==='women'?new Set():new Set([c]);F.ideal.clear();if(location.hash==='#collection'){e.preventDefault();route()}}
  if(el.id==='menuBtn')document.getElementById('nav').classList.toggle('show');
  if(el.id==='cartBtn')openDrawer();
  if(el.dataset.rail){const r=document.getElementById('rail'),d=+el.dataset.rail*(lang==='ar'?-1:1);r.scrollBy({left:d*r.clientWidth*.8,behavior:'smooth'})}
  if(el.dataset.ideal){F.ideal=new Set([el.dataset.ideal]);F.cat.clear();if(location.hash==='#collection')route();else location.hash='collection'}
  if(el.dataset.f){const s=F[el.dataset.f],v=el.dataset.v;s.has(v)?s.delete(v):s.add(v);renderFilters();renderResults()}
- if(el.id==='reset'||el.id==='reset2'){F.cat.clear();F.col.clear();F.size.clear();F.ideal.clear();F.max=600;renderFilters();renderResults()}
+ if(el.id==='reset'||el.id==='reset2'){F.fav=false;F.cat.clear();F.col.clear();F.size.clear();F.ideal.clear();F.max=600;renderFilters();renderResults()}
  if(el.id==='ftoggle'){const f=document.getElementById('filters');f.classList.toggle('show');el.setAttribute('aria-expanded',f.classList.contains('show'))}
  if(el.dataset.size){const id=location.hash.slice(3);pick[id]={size:el.dataset.size};document.querySelectorAll('.sizes button').forEach(b=>b.classList.toggle('on',b===el));const m=document.getElementById('sizeMsg');m.textContent=t('picked')(el.dataset.size);m.style.color=''}
  if(el.id==='addBtn'){const id=el.dataset.id,sz=pick[id]?.size;if(!sz){const m=document.getElementById('sizeMsg');m.textContent=t('pick');m.style.color='var(--cherry)';return}
